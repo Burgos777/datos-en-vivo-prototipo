@@ -2,12 +2,9 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
-import * as XLSX from 'xlsx';
 import { installDemoApi } from './demoApi';
 import { installSupabaseApi } from './services/supabaseApi';
 
-// Make XLSX available globally for the components that might use it
-(window as any).XLSX = XLSX;
 installDemoApi();
 installSupabaseApi();
 
