@@ -29,6 +29,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentUser, onClose }) 
   const [showModal, setShowModal] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [form, setForm] = useState({ username: '', password: '', nombre: '', rol: 'viewer', activo: true });
+  const [showPassword, setShowPassword] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
@@ -55,6 +56,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentUser, onClose }) 
   const openCreate = () => {
     setEditingUser(null);
     setForm({ username: '', password: '', nombre: '', rol: 'viewer', activo: true });
+    setShowPassword(false);
     setFormError('');
     setShowModal(true);
   };
@@ -62,6 +64,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentUser, onClose }) 
   const openEdit = (u: User) => {
     setEditingUser(u);
     setForm({ username: u.username, password: '', nombre: u.nombre, rol: u.rol, activo: Boolean(u.activo) });
+    setShowPassword(false);
     setFormError('');
     setShowModal(true);
   };
@@ -194,13 +197,26 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentUser, onClose }) 
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#374151', marginBottom: '4px' }}>
                   {field === 'nombre' ? 'Nombre completo' : field === 'username' ? 'Usuario' : editingUser ? 'Nueva contraseña (opcional)' : 'Contraseña'}
                 </label>
-                <input
-                  type={field === 'password' ? 'password' : 'text'}
-                  value={(form as Record<string, string | boolean>)[field] as string}
-                  onChange={e => setForm(prev => ({ ...prev, [field]: e.target.value }))}
-                  placeholder={field === 'password' && editingUser ? 'Dejar en blanco para no cambiar' : ''}
-                  style={{ width: '100%', padding: '9px 12px', border: '1.5px solid #e5e7eb', borderRadius: '8px', fontSize: '13px', boxSizing: 'border-box', outline: 'none' }}
-                />
+                <div style={{ position: 'relative' }}>
+                  <input
+                    type={field === 'password' && !showPassword ? 'password' : 'text'}
+                    value={(form as Record<string, string | boolean>)[field] as string}
+                    onChange={e => setForm(prev => ({ ...prev, [field]: e.target.value }))}
+                    placeholder={field === 'password' && editingUser ? 'Dejar en blanco para no cambiar' : ''}
+                    style={{ width: '100%', padding: '9px 42px 9px 12px', border: '1.5px solid #e5e7eb', borderRadius: '8px', fontSize: '13px', boxSizing: 'border-box', outline: 'none' }}
+                  />
+                  {field === 'password' && (
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(value => !value)}
+                      aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                      title={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                      style={{ position: 'absolute', right: '6px', top: '50%', transform: 'translateY(-50%)', width: '30px', height: '30px', border: 'none', background: 'transparent', color: '#64748b', cursor: 'pointer', fontSize: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                    >
+                      {showPassword ? '🙈' : '👁️'}
+                    </button>
+                  )}
+                </div>
               </div>
             ))}
 
