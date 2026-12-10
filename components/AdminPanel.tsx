@@ -82,6 +82,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentUser, onClose }) 
         if (!res.ok) { setFormError(data.error || 'Error editando usuario'); return; }
       } else {
         if (!form.username || !form.password) { setFormError('Usuario y contraseña son requeridos'); return; }
+        if (form.password.length < 6) { setFormError('La contraseña debe tener al menos 6 caracteres'); return; }
         const res = await fetch('/api/admin/users', {
           method: 'POST',
           headers: authHeaders(),

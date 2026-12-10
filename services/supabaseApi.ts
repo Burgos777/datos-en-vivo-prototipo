@@ -78,7 +78,18 @@ const handleRequest = async (input: RequestInfo | URL, init?: ApiInit): Promise<
     if (error) return json({ error: error.message }, 500);
     return json((data || []).map(row => ({ id: row.id, userId: row.id, username: row.username, rol: row.role, nombre: row.full_name, activo: row.active, created_at: row.created_at, is_online: false })));
   }
-  if (url.pathname === '/api/admin/users' && method === 'POST') return json({ error: 'Los usuarios se crean desde Authentication en Supabase; luego se asigna el perfil desde este panel.' }, 501);
+  if (url.pathname === '/api/admin/users' && method === 'POST') {
+    const response = await fetch('/.netlify/functions/admin-create-user', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${session.session.access_token}`,
+      },
+      body: JSON.stringify(body),
+    });
+    const result = await response.json();
+    return json(result, response.status);
+  }
   if (url.pathname.startsWith('/api/admin/users/') && method === 'PUT') {
     const profile = await getProfile(session.session.user.id);
     if (profile?.role !== 'admin') return json({ error: 'No autorizado' }, 403);
