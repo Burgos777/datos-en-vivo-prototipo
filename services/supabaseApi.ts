@@ -97,6 +97,16 @@ const handleRequest = async (input: RequestInfo | URL, init?: ApiInit): Promise<
     const { error } = await supabase!.from('profiles').update({ full_name: body.nombre, role: body.rol, active: body.activo }).eq('id', id);
     return error ? json({ error: error.message }, 500) : json({ success: true });
   }
+  if (url.pathname.startsWith('/api/admin/users/') && method === 'DELETE') {
+    const response = await fetch(`/.netlify/functions/admin-delete-user/${url.pathname.split('/').pop()}`, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${session.session.access_token}`,
+      },
+    });
+    const result = await response.json();
+    return json(result, response.status);
+  }
   if (url.pathname === '/api/agents-by-unit' || url.pathname === '/api/all-agents' || url.pathname === '/api/waiting-tickets' || url.pathname === '/api/service-tickets') return json([]);
   return json({ error: 'Ruta no disponible' }, 404);
 };
